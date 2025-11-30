@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1" />
+  <title>YumExpress — Premium Delivery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      /* DARK MODE DEFAULTS */
+      --page-bg: #060606;
+      --panel: #0f0f10;
+      --panel-2: #131313;
+      --card: #121213;
+      --text-main: #eeeeee;
+      --text-muted: #bfb8ac;
+      --accent: #d4af37;        /* gold */
+      --accent-2: #ffd966;
+      --glass: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.05);
+      --shadow: 0 18px 40px rgba(0,0,0,0.6);
+      --radius: 12px;
+      --gold-border: 1px solid rgba(212,175,55,0.12);
+      --input-bg: transparent;
+      --tracker-bg: #1a1a1c;
+      --msg-bg: #2a2a2c;
+      --grab-green: #00b14f; /* The specific green from reference */
+    }
+
+    /* LIGHT MODE OVERRIDES */
+    .light-mode {
+      --page-bg: #f4f4f5;
+      --panel: #ffffff;
+      --panel-2: #fafafa;
+      --card: #ffffff;
+      --text-main: #1a1a1a;
+      --text-muted: #666666;
+      --accent: #b08d26;        /* darker gold for contrast */
+      --accent-2: #e0c055;
+      --glass: rgba(0,0,0,0.03);
+      --border: rgba(0,0,0,0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --input-bg: rgba(0,0,0,0.03);
+      --gold-border: 1px solid rgba(176,141,38,0.2);
+      --tracker-bg: #f0f0f0;
+      --msg-bg: #e6e6e6;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;background:var(--page-bg);color:var(--text-main);-webkit-font-smoothing:antialiased; transition: background 0.3s, color 0.3s; overflow-x: hidden;}
+    a{color:inherit;text-decoration:none}
+
+    /* FULL WIDTH LAYOUT */
+    .page{width:100%;padding:12px 14px}
+    .wrap{max-width:1400px;margin:0 auto}
+
+    /* HEADER */
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0; flex-wrap: wrap;}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:76px;height:76px;border-radius:12px;background:linear-gradient(135deg,#111, rgba(0,0,0,0.6));display:flex;align-items:center;justify-content:center;border:1px solid var(--border); flex-shrink: 0;}
+    .logo svg{width:44px;height:44px}
+    .title{font-family:Playfair Display,serif;font-size:26px;color:var(--accent);line-height:1}
+    .subtitle{font-size:12px;color:var(--text-muted);margin-top:2px}
+
+    .header-actions{display:flex;align-items:center;gap:10px; margin-left: auto;}
+    .search{padding:10px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--border);min-width:220px;color:var(--text-main)}
+    .icon-btn{background:transparent;border:1px solid var(--border);padding:8px 10px;border-radius:10px;color:var(--text-muted);cursor:pointer; transition: 0.2s;}
+    .icon-btn:hover{background:var(--glass);color:var(--accent);}
+    .gold-pill{padding:8px 12px;border-radius:999px;background:linear-gradient(90deg, rgba(212,175,55,0.08), rgba(212,175,55,0.03));border:var(--gold-border);color:var(--accent);font-weight:700}
+
+    /* HERO */
+    .hero-wrap{margin-top:8px;border-radius:12px;overflow:hidden;position:relative;box-shadow:var(--shadow)}
+    .hero{background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1800&q=80');background-size:cover;background-position:center;height:46vh;min-height:300px;display:flex;align-items:end}
+    .hero-dim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.62));}
+    .hero-content{position:relative;z-index:3;padding:36px;display:flex;justify-content:space-between;gap:16px; width: 100%;}
+    .hero-left{max-width:880px}
+    .hero h1{margin:0;font-family:Playfair Display,serif;font-size:40px;color:#fff;letter-spacing:0.4px}
+    .hero p{margin:8px 0 0;color:rgba(255,255,255,0.9);font-size:16px}
+    .hero-cta{margin-top:12px;display:flex;gap:10px; flex-wrap: wrap;}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#111;border:0;padding:10px 14px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.2);color:var(--text-main);padding:10px 12px;border-radius:12px;cursor:pointer}
+    .hero .btn-ghost { color: #fff; border-color: rgba(255,255,255,0.3); } /* Force white in hero */
+
+    /* FREE SHIPPING banner */
+    .free-shipping{margin-top:12px;padding:12px;border-radius:10px;background:var(--panel-2);border:var(--gold-border);display:flex;align-items:center;gap:12px; flex-wrap: wrap;}
+    .fs-badge{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#111;padding:8px 10px;border-radius:8px;font-weight:800; flex-shrink: 0;}
+    .fs-text{color:var(--text-muted);font-weight:700}
+
+    /* CATEGORIES */
+    .categories-wrap{margin-top:14px;padding:14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap; overflow-x: auto;}
+    .cat-btn{padding:10px 12px;border-radius:999px;background:transparent;border:1px solid var(--border);color:var(--text-muted);cursor:pointer;font-weight:700; white-space: nowrap;}
+    .cat-btn.active{background:linear-gradient(90deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05));color:var(--accent);border-color:rgba(212,175,55,0.3)}
+
+    /* MAIN */
+    .main{display:flex;gap:18px;margin-top:16px}
+    .left{flex:1; width: 100%;}
+    .right{width:360px;min-width:260px}
+    .products-section{padding:14px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border)}
+
+    /* GRID DEFAULTS (Desktop) */
+    .grid{display:grid;gap:18px;margin-top:12px}
+    @media (min-width:1200px){ .grid{grid-template-columns: repeat(4, 1fr);} }
+    @media (min-width:800px) and (max-width:1199px){ .grid{grid-template-columns: repeat(2, 1fr);} }
+
+    /* CARD DEFAULTS (Desktop) */
+    .card{background:var(--card);border-radius:10px;padding:10px;border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,0.1);display:flex;flex-direction:column;gap:8px; position: relative;}
+    .card img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+    .card h4{margin:0;font-size:16px;color:var(--text-main)}
+    .meta{color:var(--text-muted);font-size:13px}
+    .price{font-weight:800;color:var(--accent)}
+    .card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .rating-line{display:flex;gap:8px;align-items:center}
+    .tiny-star{color:var(--accent);font-weight:800}
+    .small-btn{padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text-main)}
+    
+    /* Mobile Plus Button (Hidden on Desktop) */
+    .mobile-add-btn { display: none; }
+
+    /* ------------------------------
+       MOBILE / TABLET VIEW (LIST STYLE)
+       Matching the reference photo
+       ------------------------------ */
+    @media (max-width: 799px){ 
+        .grid {
+            grid-template-columns: 1fr !important; /* Single column list */
+            gap: 0; /* No gap, use border separator */
+        }
+        
+        .products-section {
+            padding: 0 14px; /* Less padding on container */
+            background: var(--panel); /* Match background */
+            border: none;
+        }
+
+        .card {
+            flex-direction: row; /* Horizontal layout */
+            padding: 16px 0; /* Vertical breathing room */
+            border: none;
+            border-bottom: 1px solid var(--border); /* Thin line separator */
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        /* Image on the left, smaller, rounded square */
+        .card img {
+            width: 90px;
+            height: 90px;
+            min-width: 90px; /* Prevent squashing */
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        /* Content area in the middle */
+        .card > div:nth-child(2) {
+            flex: 1; /* Take remaining space */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            height: 90px; /* Match image height roughly */
+        }
+
+        .card h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .meta {
+            font-size: 12px;
+            line-height: 1.3;
+            /* Limit to 2 lines like reference */
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Ratings hidden on list view for cleaner look (optional, matches ref) */
+        .rating-line { display: none; }
+
+        /* Price section */
+        .card-footer {
+            margin-top: auto; /* Push to bottom of text area */
+            padding: 0;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        
+        /* Hide original desktop buttons */
+        .card-footer > div:last-child { display: none; }
+
+        /* Style the price */
+        .price { font-size: 15px; }
+
+        /* THE GREEN PLUS BUTTON (Reference Style) */
+        .mobile-add-btn {
+            display: flex !important;
+            position: absolute;
+            right: 0;
+            bottom: 16px; /* Align with bottom padding */
+            background-color: var(--grab-green);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 177, 79, 0.3);
+            z-index: 10;
+        }
+
+        /* Hide sidebar/other elements */
+        .right{display:none} 
+        .hero h1{font-size:28px} 
+        .hero{height:auto; min-height: 400px;} 
+        .hero-content{padding: 24px;}
+        .header-actions{gap:6px} 
+        .search{display:none} 
+        .hide-mobile { display: none !important; }
+        .receipt-paper { width: 100%; }
+        #checkoutForm > div:first-child { grid-template-columns: 1fr !important; }
+    }
+
+    /* WIDGETS */
+    .widget{background:var(--panel);border-radius:10px;padding:12px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:12px}
+    .widget h4{margin:0 0 8px 0; color:var(--text-main)}
+    .review-item{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+    .review-item img{width:56px;height:56px;border-radius:999px;object-fit:cover}
+
+    /* CART DRAWER */
+    .cart-fab{position:fixed;right:22px;bottom:22px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#111;padding:12px 14px;border-radius:999px;z-index:160;box-shadow:0 18px 48px rgba(0,0,0,0.6);cursor:pointer;border:0;font-weight:800}
+    .cart-drawer{position:fixed;right:-100%;top:0;height:100%;width:100%; max-width:420px;background:var(--panel);border-left:1px solid var(--border);z-index:150;padding:18px;transition:right .28s ease;overflow:auto;box-shadow:-8px 0 40px rgba(0,0,0,0.5)}
+    .cart-drawer.open{right:0}
+    .cart-item-img{width:64px;height:64px;border-radius:8px;object-fit:cover}
+
+    /* MODAL */
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;z-index:210;padding:18px; overflow-y: auto;}
+    .modal .panel{background:var(--panel);padding:18px;border-radius:12px;max-width:920px;width:100%;box-shadow:var(--shadow);border:1px solid var(--border); color: var(--text-main);}
+    .close-btn{background:none;border:none;color:var(--text-muted);font-size:18px;cursor:pointer}
+    .panel img { max-width: 100%; height: auto; }
+
+    input,select,textarea{background:var(--input-bg);border:1px solid var(--border);color:var(--text-main);padding:10px;border-radius:8px;width:100%}
+    textarea{resize:vertical}
+    footer{margin-top:24px;padding:18px;text-align:center;color:var(--text-muted)}
+
+    .muted{color:var(--text-muted)}
+    .hidden{display:none}
+    
+    /* Receipt Styles */
+    .receipt-paper {
+        background: #fff;
+        color: #000;
+        padding: 20px;
+        border-radius: 8px;
+        font-family: 'Courier New', monospace;
+        border: 1px dashed #ccc;
+        max-width: 400px;
+        margin: 0 auto;
+        width: 100%;
+    }
+    .receipt-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .receipt-line { border-bottom: 1px dashed #000; margin: 10px 0; }
+    .note-text { font-size: 11px; color: #666; font-style: italic; margin-left: 10px; display: block;}
+
+    /* TRACKER VISUAL STYLES */
+    .tracker-box {
+        background: var(--tracker-bg);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        font-family: Inter, sans-serif;
+        color: var(--text-main);
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+    .tracker-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    .badge-saver {
+        background: #e2f2ff;
+        color: #007ce8;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .light-mode .badge-saver { background: #e0e0e0; color: #333; }
+    
+    .eta-time { font-weight: 700; font-size: 16px; }
+    .tracker-status h3 { margin: 0; font-size: 18px; color: var(--text-main); }
+    .tracker-status p { margin: 4px 0 0; font-size: 14px; color: var(--text-muted); }
+    
+    .tracker-progress {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 20px;
+        position: relative;
+    }
+    .track-step {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        font-size: 14px;
+        transition: background 0.3s, color 0.3s;
+    }
+    .track-step.active { background: var(--grab-green); color: #fff; }
+    .track-line { flex: 1; height: 3px; background: var(--border); margin: 0 4px; transition: background 0.3s; }
+    .track-line.active { background: var(--grab-green); }
+    
+    .rider-chat {
+        margin-top: 15px;
+        background: var(--msg-bg);
+        padding: 10px;
+        border-radius: 8px;
+        display: none;
+        align-items: flex-start;
+        gap: 10px;
+        animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn { from{transform:translateY(10px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+    .rider-avatar { width: 32px; height: 32px; background: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .chat-bubble { font-size: 13px; color: var(--text-main); }
+    
+    .order-received-btn {
+        margin-top: 15px;
+        width: 100%;
+        background: var(--grab-green);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        display: none;
+    }
+    .order-received-btn:hover { opacity: 0.9; }
+
+    /* RATING MODAL STYLES */
+    .rating-section { margin-bottom: 20px; text-align: center; }
+    .rating-stars { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+    .rating-star { font-size: 28px; color: var(--border); cursor: pointer; transition: color 0.2s; }
+    .rating-star.filled { color: var(--accent); }
+    .thank-you-header { text-align: center; margin-bottom: 20px; }
+    .thank-you-header h2 { color: var(--accent); margin: 0 0 8px 0; font-family: 'Playfair Display', serif; }
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap">
+
+      <header>
+        <div class="brand">
+          <div class="logo" aria-hidden>
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 2v6a3 3 0 0 1-2 2.83V22h2v-9.17A3 3 0 0 1 7 8V2zM12 2v8a3 3 0 0 1-2 2.83V22h2V12.83A3 3 0 0 1 12 10V2zM17 2v6a3 3 0 0 1-2 2.83V22h2V10.83A3 3 0 0 1 17 8V2z" fill="#d4af37"/></svg>
+          </div>
+          <div>
+            <div class="title">YumExpress</div>
+            <div class="subtitle">Premium • Fast • Curated</div>
+          </div>
+        </div>
+
+        <div class="header-actions" id="headerActions">
+          <input id="globalSearch" class="search" placeholder="Search dishes or ingredients (Enter)" aria-label="Search">
+          <button class="gold-pill" id="promoCopy">WELCOME20</button>
+           <button class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+             <span id="themeIcon">☀️</span>
+          </button>
+          <div id="userArea">
+            <button class="icon-btn" onclick="openLogin()">Login / Signup</button>
+          </div>
+          <button class="icon-btn" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+        </div>
+      </header>
+
+      <div class="hero-wrap">
+        <section class="hero" role="banner" aria-label="Hero banner">
+          <div class="hero-dim"></div>
+          <div class="hero-content">
+            <div class="hero-left">
+              <h1>Chef-curated meals delivered premium & warm.</h1>
+              <p>From hearty rice plates to wagyu burgers and indulgent desserts. Fast delivery and premium packaging.</p>
+              <div class="hero-cta">
+                <button class="btn" onclick="scrollToSection('menu')">Order Now</button>
+                <button class="btn-ghost" onclick="openLogin()">Account</button>
+                <button class="btn-ghost" onclick="scrollToSection('reviews')">See Reviews</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;min-width:300px;max-width:360px;" class="hide-mobile">
+              <div style="background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div>
+                    <div style="font-weight:800;color:var(--accent)">Chef's Choice</div>
+                    <div style="color:rgba(255,255,255,0.7);font-size:13px">Top-selling dishes today</div>
+                  </div>
+                  <div style="font-weight:800;color:var(--accent)">Hot</div>
+                </div>
+                <img src="https://images.unsplash.com/photo-1604908177522-3b7f7d5b7b7b?auto=format&fit=crop&w=800&q=80" alt="chef pick" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-top:8px">
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="freeShippingBanner" class="free-shipping" role="status" aria-live="polite">
+        <div class="fs-badge">FREE</div>
+        <div>
+          <div style="font-weight:800; color:var(--text-main)">Free shipping on your first order</div>
+          <div class="fs-text">Automatically applied at checkout. (One-time)</div>
+        </div>
+        <div style="margin-left:auto">
+          <button class="btn-ghost" onclick="dismissFreeShipping()">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="categories-wrap" role="navigation" aria-label="Product categories">
+        <button class="cat-btn active" data-cat="all" onclick="setCategory('all')">All</button>
+        <button class="cat-btn" data-cat="rice" onclick="setCategory('rice')">Rice Meals</button>
+        <button class="cat-btn" data-cat="burgers" onclick="setCategory('burgers')">Burgers</button>
+        <button class="cat-btn" data-cat="pasta" onclick="setCategory('pasta')">Pasta</button>
+        <button class="cat-btn" data-cat="pizza" onclick="setCategory('pizza')">Pizza</button>
+        <button class="cat-btn" data-cat="drinks" onclick="setCategory('drinks')">Drinks</button>
+        <button class="cat-btn" data-cat="desserts" onclick="setCategory('desserts')">Desserts</button>
+
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <select id="categoryFilter">
+            <option value="all">All categories</option>
+            <option value="rice">Rice Meals</option>
+            <option value="burgers">Burgers</option>
+            <option value="pasta">Pasta</option>
+            <option value="pizza">Pizza</option>
+            <option value="drinks">Drinks</option>
+            <option value="desserts">Desserts</option>
+          </select>
+          <input id="filterSearch" placeholder="Filter products" />
+        </div>
+      </div>
+
+      <div class="main">
+        <div class="left">
+          <section id="menu" class="products-section">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h3 style="margin:0;font-family:Playfair Display,serif; color:var(--text-main)">Menu</h3>
+              <div class="muted" id="showingLabel">Showing: All</div>
+            </div>
+            <div id="productGrid" class="grid" aria-live="polite"></div>
+          </section>
+
+          <section id="reviews" style="margin-top:18px">
+            <h3 style="font-family:Playfair Display,serif; color:var(--text-main)">Customer Reviews</h3>
+            <div class="muted" style="margin-top:6px">All product reviews (sample, local)</div>
+            <div id="reviewsList" style="margin-top:12px"></div>
+          </section>
+        </div>
+
+        <aside class="right">
+          <div class="widget">
+            <h4>Cart Snapshot</h4>
+            <div id="cartSnapshot" style="margin-top:8px" class="muted">Cart empty</div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn" onclick="openCart()">Open Cart</button>
+              <button class="btn-ghost" onclick="checkoutMock()">Checkout</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer style="margin-top:24px;padding-bottom:12px;text-align:center;color:var(--text-muted)">
+        <div style="font-weight:700">YumExpress</div>
+        <div class="muted" style="margin-top:6px">hello@yumexpress.ph • +63 912 000 0000</div>
+        <div class="muted" style="margin-top:6px">© YumExpress — Premium Delivery</div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="cartDrawer" class="cart-drawer" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-family:Playfair Display,serif; color:var(--text-main)">Your Order</h3>
+      <button onclick="closeCart()" class="close-btn">✖</button>
+    </div>
+    <div id="cartItems" style="margin-top:12px"></div>
+
+    <div style="margin-top:12px;border-top:1px dashed var(--border);padding-top:12px">
+      <div style="display:flex;justify-content:space-between; color:var(--text-main)"><div>Subtotal</div><div id="cartSubtotal">₱0</div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px; color:var(--text-main)"><div>Delivery</div><div id="cartShipping">₱80</div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;font-weight:800; color:var(--text-main)"><div>Total</div><div id="cartTotal">₱0</div></div>
+
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" onclick="openCheckout()">Checkout</button>
+        <button class="btn-ghost" onclick="clearCart()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="quickView" class="modal" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="q_name">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="q_name" style="margin:0"></h3>
+        <button class="close-btn" onclick="closeQuick()">✖</button>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
+        <img id="q_img" src="" alt="" style="width:100%;max-width:320px;height:260px;object-fit:cover;border-radius:10px">
+        <div style="flex:1;min-width:220px">
+          <div id="q_desc" class="muted"></div>
+          <div style="margin-top:12px"><span id="q_price" class="price"></span></div>
+          
+          <div style="margin-top:12px">
+            <label style="font-size:13px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">Special Instructions (Optional)</label>
+            <textarea id="q_note" placeholder="E.g. No onions, less ice, sauce on side..." rows="2" style="width:100%; font-size:14px; background:var(--input-bg); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:8px;"></textarea>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" id="q_add">Add to cart</button>
+            <button class="btn-ghost" onclick="openProductReviewForm()">Write review</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal" aria-hidden="true">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Account</h3>
+        <button class="close-btn" onclick="closeLogin()">✖</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:240px">
+          <h4 style="margin-top:0">Login</h4>
+          <input id="loginEmail" placeholder="Email" />
+          <input id="loginPassword" placeholder="Password" type="password" style="margin-top:8px" />
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" onclick="doLogin()">Login</button>
+            <button class="btn-ghost" onclick="prefillDemo()">Demo account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="checkoutModal" class="modal" aria-hidden="true">
+    <div class="panel" role="dialog">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Checkout</h3>
+        <button class="close-btn" onclick="closeCheckout()">✖</button>
+      </div>
+      <form id="checkoutForm" style="margin-top:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <input id="co_name" placeholder="Full Name" required>
+          <input id="co_phone" placeholder="Phone (09...)" required>
+        </div>
+        <textarea id="co_address" placeholder="Delivery address (house, street, barangay, city)" rows="3" style="margin-top:8px" required></textarea>
+        <div style="margin-top:8px">
+          <label style="display:block;margin-bottom:6px">Mode of payment</label>
+          <select id="co_payment" required>
+            <option value="cod">Cash on Delivery (COD)</option>
+            <option value="gcash">GCash</option>
+            <option value="card">Credit / Debit Card</option>
+          </select>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+          <input id="co_promo" placeholder="Promo code (WELCOME20)" style="flex:1">
+          <button type="button" class="btn" onclick="applyCheckoutPromo()">Apply</button>
+        </div>
+        <div style="margin-top:12px">
+          <h4 style="margin:0">Order summary</h4>
+          <div id="checkoutSummary" style="margin-top:8px" class="muted"></div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;font-weight:800"><div>Total</div><div id="checkoutTotal">₱0</div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn" type="submit">Place Order</button>
+          <button type="button" class="btn-ghost" onclick="closeCheckout()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <div id="receiptModal" class="modal" aria-hidden="true" style="z-index: 220;">
+    <div class="panel" style="max-width:450px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;color:var(--accent);">Tracking Order...</h3>
+            <button class="close-btn" onclick="closeReceipt()">✖</button>
+        </div>
+        <div id="receiptContent"></div>
+    </div>
+  </div>
+  
+  <div id="ratingModal" class="modal" aria-hidden="true" style="z-index: 230;">
+      <div class="panel" style="max-width:450px;">
+          <div class="thank-you-header">
+              <h2>Order Completed!</h2>
+              <p>Thank you for choosing YumExpress.</p>
+          </div>
+          <div class="rating-section">
+              <label style="font-weight:700">Rate the Food</label>
+              <div class="rating-stars" id="foodStars">
+                  <span class="rating-star" onclick="rate('food', 1)">★</span>
+                  <span class="rating-star" onclick="rate('food', 2)">★</span>
+                  <span class="rating-star" onclick="rate('food', 3)">★</span>
+                  <span class="rating-star" onclick="rate('food', 4)">★</span>
+                  <span class="rating-star" onclick="rate('food', 5)">★</span>
+              </div>
+          </div>
+          <div class="rating-section">
+              <label style="font-weight:700">Rate the Rider</label>
+              <div class="rating-stars" id="riderStars">
+                  <span class="rating-star" onclick="rate('rider', 1)">★</span>
+                  <span class="rating-star" onclick="rate('rider', 2)">★</span>
+                  <span class="rating-star" onclick="rate('rider', 3)">★</span>
+                  <span class="rating-star" onclick="rate('rider', 4)">★</span>
+                  <span class="rating-star" onclick="rate('rider', 5)">★</span>
+              </div>
+          </div>
+          <textarea id="finalFeedback" placeholder="Any additional feedback? (Optional)" rows="2" style="margin-bottom:15px;"></textarea>
+          <button class="btn" style="width:100%" onclick="submitRating()">Submit Review</button>
+      </div>
+  </div>
+
+  <button class="cart-fab" onclick="openCart()">🛒 <span id="cartCountFloat">0</span></button>
+
+<script>
+/* -----------------------
+   THEME & DATA (Same as before)
+   ----------------------- */
+function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+    const isLight = document.body.classList.contains('light-mode');
+    localStorage.setItem('yum_theme', isLight ? 'light' : 'dark');
+    document.getElementById('themeIcon').innerText = isLight ? '🌙' : '☀️';
+}
+(function initTheme(){
+    const saved = localStorage.getItem('yum_theme');
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    if(saved === 'light' || (!saved && prefersLight)) {
+        document.body.classList.add('light-mode');
+        document.getElementById('themeIcon').innerText = '🌙';
+    } else {
+        document.getElementById('themeIcon').innerText = '☀️';
+    }
+})();
+
+const PRODUCTS = [
+  {id:'r1',category:'rice',name:'Salted Egg Crispy Chicken Rice',desc:'Crispy chicken w/ salted egg sauce, garlic rice & pickles.',img:'https://www.unileverfoodsolutions.com.my/dam/ufs-my/calcmenu/recipes/salted-eg-fried-with-chicken-chop/Salted-Egg-Fried-Rice-2-1260X709-1.jpg',orig:299,price:239},
+  {id:'r2',category:'rice',name:'Beef Bulgogi Rice Bowl',desc:'Korean bulgogi, sesame & scallions over steamed rice.',img:'https://thefoodietakesflight.com/wp-content/uploads/2021/06/Korean-Inspired-vegan-beef-bulgogi-bowls-recipe-21-of-23.jpg',orig:359,price:289},
+  {id:'r3',category:'rice',name:'Adobo Flakes with Garlic Rice',desc:'Crispy adobo flakes served w/ garlic rice & egg.',img:'https://www.unileverfoodsolutions.com.ph/dam/global-ufs/mcos/SEA/calcmenu/recipes/PH-recipes/red-meats-&-red-meat-dishes/shredded-cripsy-adobo/shredded-cripsy-adobo-main-header.jpg',orig:239,price:189},
+  {id:'r4',category:'rice',name:'Sinigang Pork Rice Meal',desc:'Tamarind soup, tender pork & vegetables served with rice.',img:'https://mealpractice.b-cdn.net/83058690621575168/pork-sinigang-with-bok-choy-and-steamed-rice-bnpFsEdn52.webp',orig:279,price:219},
+  {id:'b1',category:'burgers',name:'YumExpress Wagyu Burger',desc:'100% wagyu patty, caramelized onions & truffle mayo.',img:'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1200&q=80',orig:499,price:399},
+  {id:'b2',category:'burgers',name:'Smoky BBQ Angus',desc:'Angus beef, smoked cheddar & house BBQ sauce.',img:'https://www.allrecipes.com/thmb/-XQ4AMTXrhmWD3ktZiqsLdAFVwg=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/AR-14646-Barbecued-Beef-gw-ddmfs-beauty-4x3-0b60ffd60d1c48429748e3f150bc954e.jpg',orig:379,price:319},
+  {id:'p1',category:'pasta',name:'Truffle Alfredo Linguine',desc:'Creamy truffle alfredo, parmesan & cracked pepper.',img:'https://somuchfoodblog.com/wp-content/uploads/2025/03/Truffle-Mushroom-Pasta9-493x740.jpg',orig:399,price:329},
+  {id:'p2',category:'pasta',name:'Spaghetti Bolognese',desc:'Slow-simmered ragu with parmesan.',img:'https://playswellwithbutter.com/wp-content/uploads/2022/12/Braised-Beef-Ragu-17.jpg',orig:319,price:259},
+  {id:'pi1',category:'pizza',name:'Truffle Mushroom Pizza (12")',desc:'Wild mushrooms, truffle oil & fontina cheese.',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVi59i6laLgdBG6ftl0fILezTDSYm5My8b9A&s',orig:599,price:499},
+  {id:'d1',category:'drinks',name:'Iced Signature Cold Brew (Large)',desc:'Slow-brewed cold brew, lightly sweetened.',img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNblVHokXg9-WM8YJ7SxTMPu2B63MaUICR6g&s',orig:149,price:119},
+  {id:'ds1',category:'desserts',name:'Salted Caramel Cheesecake',desc:'Rich cheesecake with salted caramel glaze.',img:'https://sugarspunrun.com/wp-content/uploads/2023/08/Salted-caramel-cheesecake-1-of-1.jpg',orig:229,price:179},
+];
+
+const PRODUCT_REVIEWS = {};
+for(const p of PRODUCTS){
+  PRODUCT_REVIEWS[p.id] = [{name:'User',rating:5,text:'Great!',time:Date.now()}];
+}
+let reviews = [{id:'rv1',cat:'rice',name:'Sampling',rating:5,text:'Great food!',time:Date.now()}];
+
+const CART_KEY = 'yum_cart_v3_final';
+const REV_KEY = 'yum_reviews_v3_final';
+const USERS_KEY = 'yum_users_v_final';
+const ORDERS_KEY = 'yum_orders_v_final';
+const FIRST_SHIP_KEY = 'yum_first_shipping_used';
+let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+const storedReviews = JSON.parse(localStorage.getItem(REV_KEY) || 'null');
+if(storedReviews) reviews = storedReviews;
+let users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+let currentUser = JSON.parse(sessionStorage.getItem('yum_current_user') || 'null');
+
+function formatPeso(n){ return '₱' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+/* RENDER PRODUCTS (UPDATED WITH MOBILE BUTTON) */
+function renderProducts(){
+  const grid = document.getElementById('productGrid');
+  const q = (document.getElementById('filterSearch')?.value || '').toLowerCase().trim();
+  const cat = document.getElementById('categoryFilter')?.value || 'all';
+  const filtered = PRODUCTS.filter(p=>{
+    const matchesCat = cat === 'all' || p.category === cat;
+    const matchesQ = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+    return matchesCat && matchesQ;
+  });
+  document.getElementById('showingLabel').innerText = `Showing: ${cat === 'all' ? 'All' : (cat.charAt(0).toUpperCase()+cat.slice(1))}`;
+  if(!filtered.length){ grid.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--text-muted)">No items found.</div>'; return; }
+  
+  grid.innerHTML = filtered.map(p=>{
+    const revs = PRODUCT_REVIEWS[p.id] || [];
+    const avg = (revs.reduce((s,r)=>s+r.rating,0) / Math.max(1,revs.length)).toFixed(1);
+    
+    return `
+      <article class="card" data-id="${p.id}">
+        <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy" onclick="openQuick('${p.id}')">
+        
+        <div>
+           <h4>${escapeHtml(p.name)}</h4>
+           <div class="meta">${escapeHtml(p.desc)}</div>
+        </div>
+        
+        <div class="rating-line"><div class="tiny-star">★ ${avg}</div><div class="muted">${revs.length} reviews</div></div>
+        
+        <div class="card-footer">
+          <div>
+            <div class="price">${formatPeso(p.price)}</div>
+          </div>
+          
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div style="display:flex;gap:8px">
+              <button class="small-btn" onclick="openQuick('${p.id}')">Quick</button>
+              <button class="small-btn" onclick="addToCart('${p.id}',1)">Add</button>
+            </div>
+          </div>
+        </div>
+        
+        <button class="mobile-add-btn" onclick="addToCart('${p.id}',1)">+</button>
+      </article>
+    `;
+  }).join('');
+}
+
+/* QUICK VIEW & CART - SAME LOGIC */
+function openQuick(id){
+  const p = PRODUCTS.find(x=>x.id===id); if(!p) return;
+  document.getElementById('q_img').src = p.img;
+  document.getElementById('q_name').innerText = p.name;
+  document.getElementById('q_desc').innerText = p.desc;
+  document.getElementById('q_price').innerText = formatPeso(p.price);
+  document.getElementById('q_note').value = '';
+  document.getElementById('q_add').onclick = ()=>{ 
+      const note = document.getElementById('q_note').value.trim();
+      addToCart(id, 1, note); 
+      closeQuick(); 
+  };
+  document.getElementById('quickView').style.display = 'flex';
+}
+function closeQuick(){ document.getElementById('quickView').style.display = 'none'; }
+
+function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartUI(); }
+function firstOrderShippingIsFree(){
+  const usedFlag = localStorage.getItem(FIRST_SHIP_KEY);
+  const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+  return (!usedFlag && (!orders || orders.length === 0));
+}
+function addToCart(id, qty=1, note=''){
+  const p = PRODUCTS.find(x=>x.id===id); if(!p) return;
+  const existing = cart.find(i=>i.id===id && i.note===note);
+  if(existing) existing.qty += qty; 
+  else cart.push({id:p.id, name:p.name, price:p.price, img:p.img, qty:qty, note:note});
+  saveCart(); toast(`${p.name} added to cart`);
+}
+function removeCartItem(idx){ cart.splice(idx, 1); saveCart(); }
+function changeQty(idx, delta){ 
+    const it = cart[idx]; 
+    if(!it) return; 
+    it.qty = Math.max(1, it.qty + delta); 
+    saveCart(); 
+}
+function clearCart(){ if(!confirm('Clear cart?')) return; cart=[]; saveCart(); }
+function computeCartTotals(){
+  const subtotal = cart.reduce((s,i)=>s + i.price * i.qty, 0);
+  const shipping = cart.length ? (firstOrderShippingIsFree() ? 0 : 80) : 0;
+  return {subtotal,shipping,total: subtotal + shipping};
+}
+function updateCartUI(){
+  document.getElementById('cartCount').innerText = cart.reduce((s,i)=>s + i.qty,0) || 0;
+  document.getElementById('cartCountFloat').innerText = cart.reduce((s,i)=>s + i.qty,0) || 0;
+  const list = document.getElementById('cartItems');
+  if(!cart.length){ list.innerHTML = '<div class="muted">Your cart is empty.</div>'; }
+  else{
+    list.innerHTML = cart.map((i, idx)=>`
+      <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--border)">
+        <img src="${i.img}" class="cart-item-img">
+        <div style="flex:1">
+          <div style="font-weight:700; color:var(--text-main)">${escapeHtml(i.name)}</div>
+          ${i.note ? `<div style="font-size:11px;color:#d4af37;font-style:italic">Note: ${escapeHtml(i.note)}</div>` : ''}
+          <div style="color:var(--text-muted);font-size:13px">Qty: ${i.qty}</div>
+          <div style="margin-top:6px;color:var(--accent);font-weight:800">${formatPeso(i.price * i.qty)}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="small-btn" onclick="changeQty(${idx},1)">＋</button>
+          <button class="small-btn" onclick="changeQty(${idx},-1)">−</button>
+          <button class="small-btn" onclick="removeCartItem(${idx})">Remove</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  const totals = computeCartTotals();
+  document.getElementById('cartSubtotal').innerText = formatPeso(totals.subtotal);
+  document.getElementById('cartShipping').innerText = totals.shipping === 0 ? 'FREE' : formatPeso(totals.shipping);
+  document.getElementById('cartTotal').innerText = formatPeso(totals.total);
+  const cs = document.getElementById('cartSnapshot');
+  cs.innerHTML = cart.length ? cart.map(i=>`<div style="display:flex;justify-content:space-between"><div>${escapeHtml(i.name)} ×${i.qty}</div><div>${formatPeso(i.price * i.qty)}</div></div>`).join('') + `<div style="margin-top:8px;font-weight:800">Total: ${formatPeso(totals.total)}</div>` : '<div class="muted">Cart empty</div>';
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function openCart(){ document.getElementById('cartDrawer').classList.add('open'); document.getElementById('cartDrawer').setAttribute('aria-hidden','false'); updateCartUI(); }
+function closeCart(){ document.getElementById('cartDrawer').classList.remove('open'); document.getElementById('cartDrawer').setAttribute('aria-hidden','true'); }
+let checkoutPromoApplied = false;
+function openCheckout(){
+  if(!cart.length){ alert('Your cart is empty. Add items to checkout.'); return; }
+  populateCheckoutSummary();
+  document.getElementById('checkoutModal').style.display = 'flex';
+}
+function closeCheckout(){ document.getElementById('checkoutModal').style.display = 'none'; checkoutPromoApplied = false; document.getElementById('co_promo').value=''; }
+function populateCheckoutSummary(){
+  const totals = computeCartTotals();
+  let discount = checkoutPromoApplied ? Math.floor(totals.subtotal * 0.20) : 0;
+  const final = Math.max(0, totals.subtotal + totals.shipping - discount);
+  const summaryHtml = cart.map(i=>`<div style="display:flex;justify-content:space-between"><div>${escapeHtml(i.name)} ×${i.qty}</div><div>${formatPeso(i.price * i.qty)}</div></div>`).join('') +
+    `<div style="margin-top:8px;color:var(--text-muted)">Subtotal: ${formatPeso(totals.subtotal)} | Delivery: ${totals.shipping === 0 ? 'FREE' : formatPeso(totals.shipping)} | Discount: ${formatPeso(discount)}</div>`;
+  document.getElementById('checkoutSummary').innerHTML = summaryHtml;
+  document.getElementById('checkoutTotal').innerText = formatPeso(final);
+}
+function applyCheckoutPromo(){
+  const code = (document.getElementById('co_promo').value || '').trim().toUpperCase();
+  if(code === 'WELCOME20'){ checkoutPromoApplied = true; toast('WELCOME20 applied'); populateCheckoutSummary(); } else { toast('Promo code invalid'); }
+}
+
+/* TRACKER SIMULATION */
+let countdownInterval;
+function startStepTimer(durationSec, onComplete){
+    let left = durationSec;
+    const el = document.getElementById('stepTimer');
+    if(el) el.innerText = `Updating in: ${left}s...`;
+    clearInterval(countdownInterval);
+    countdownInterval = setInterval(()=>{
+        left--;
+        if(document.getElementById('stepTimer')) document.getElementById('stepTimer').innerText = `Updating in: ${left}s...`;
+        if(left <= 0){ clearInterval(countdownInterval); if(document.getElementById('stepTimer')) document.getElementById('stepTimer').innerText = ''; if(onComplete) onComplete(); }
+    }, 1000);
+}
+
+document.getElementById('checkoutForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const order = { id: 'ORD' + Date.now(), items: cart, time: Date.now() }; // Simplified
+  if(firstOrderShippingIsFree()){ localStorage.setItem(FIRST_SHIP_KEY, 'true'); }
+  
+  const receiptHtml = `
+      <div class="tracker-box">
+          <div class="tracker-top"><span class="badge-saver">Saver Delivery</span><div class="eta-time">30-45 mins</div></div>
+          <div class="tracker-status"><h3 id="trackStatusTitle">We've got your order!</h3><p id="trackStatusText">Restaurant is confirming...</p><div id="stepTimer" class="muted" style="font-size:12px; margin-top:4px"></div></div>
+          <div class="tracker-progress">
+             <div id="step1" class="track-step active">Y</div><div id="line1" class="track-line"></div>
+             <div id="step2" class="track-step">🍴</div><div id="line2" class="track-line"></div>
+             <div id="step3" class="track-step">🛵</div><div id="line3" class="track-line"></div>
+             <div id="step4" class="track-step">🏠</div>
+          </div>
+          <div id="riderChat" class="rider-chat"><div class="rider-avatar">🛵</div><div class="chat-bubble"><strong>Rider</strong><br>Hello! I'm here.</div></div>
+          <button id="btnOrderReceived" class="order-received-btn" onclick="finishOrder()">Order Received</button>
+      </div>
+      <div style="text-align:center;"><h2>YumExpress</h2><small>Order ID: ${order.id}</small></div>
+  `;
+  document.getElementById('receiptContent').innerHTML = receiptHtml;
+  document.getElementById('receiptModal').style.display = 'flex';
+  cart = []; saveCart(); closeCheckout(); closeCart(); renderFreeShippingBanner();
+  
+  // Simulation
+  startStepTimer(8, () => {
+        document.getElementById('trackStatusTitle').innerText = "In the Kitchen";
+        document.getElementById('trackStatusText').innerText = "Chef is preparing your meal.";
+        document.getElementById('line1').classList.add('active'); document.getElementById('step2').classList.add('active');
+        startStepTimer(8, () => {
+            document.getElementById('trackStatusTitle').innerText = "On the way!";
+            document.getElementById('trackStatusText').innerText = "Rider picked up order.";
+            document.getElementById('line2').classList.add('active'); document.getElementById('step3').classList.add('active');
+            startStepTimer(8, () => {
+                document.getElementById('trackStatusTitle').innerText = "Food is here!";
+                document.getElementById('trackStatusText').innerText = "Rider is at your location.";
+                document.getElementById('line3').classList.add('active'); document.getElementById('step4').classList.add('active');
+                document.getElementById('riderChat').style.display = 'flex';
+                document.getElementById('btnOrderReceived').style.display = 'block';
+            });
+        });
+  });
+});
+
+function finishOrder(){ closeReceipt(); document.getElementById('ratingModal').style.display = 'flex'; }
+function closeReceipt(){ clearInterval(countdownInterval); document.getElementById('receiptModal').style.display = 'none'; }
+function rate(type, value){ document.querySelectorAll(`#${type}Stars .rating-star`).forEach((s,i)=>s.classList.toggle('filled', i<value)); }
+function submitRating(){ document.getElementById('ratingModal').style.display = 'none'; toast("Thank you!"); }
+
+/* UTILS */
+function toast(msg){ const el = document.createElement('div'); el.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px 14px;border-radius:10px;z-index:9999'; el.innerText=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),1600); }
+function renderFreeShippingBanner(){ if(!localStorage.getItem(FIRST_SHIP_KEY)) document.getElementById('freeShippingBanner').style.display = 'flex'; else document.getElementById('freeShippingBanner').style.display = 'none'; }
+function dismissFreeShipping(){ localStorage.setItem(FIRST_SHIP_KEY, 'true'); renderFreeShippingBanner(); }
+function checkoutMock(){ openCart(); alert('This is a checkout mock.'); }
+function openProductReviewForm(){ prompt('Review feature placeholder'); }
+function openLogin(){ document.getElementById('authModal').style.display='flex'; }
+function closeLogin(){ document.getElementById('authModal').style.display='none'; }
+function doLogin(){ sessionStorage.setItem('yum_current_user', JSON.stringify({name:'User',email:'user@test.com'})); closeLogin(); toast('Logged in'); }
+function prefillDemo(){ toast('Demo'); }
+function scrollToSection(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+/* INIT */
+renderProducts(); renderFreeShippingBanner(); updateCartUI();
+</script>
+</body>
+</html>
